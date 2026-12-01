@@ -7,6 +7,27 @@ system:
     obstacle_photo_enabled: false
   mqtt:
     host: 121.41.75.74
+
+  sensor_gimbal:
+    device:
+      device_ip: 192.168.168.64
+      device_port: 8000
+      hk_isapi_port: 80
+      username: admin
+      password: FHZNfhzn
+      login_mode: 0
+
+  live_stream:
+    streams:
+    - identifier: gimbal/vis
+      name: 可见光摄像头
+      rtsp_url: rtsp://admin:FHZNfhzn@192.168.168.64:554/Streaming/Channels/102
+      enabled: true
+    - identifier: gimbal/ir
+      name: 红外摄像头
+      rtsp_url: rtsp://admin:FHZNfhzn@192.168.168.64:554/Streaming/Channels/201
+      enabled: true
+
 navigation:
   nav_bridge:
     parameters:
@@ -22,6 +43,9 @@ navigation:
             footprint_padding: 0.02
             inflation_layer:
               inflation_radius: 0.6
+            terrain_obstacle_layer:
+              confirmation_votes: 2  # 近5帧内至少2帧确认即入图，减少人员微动导致的拒收
+              confirmation_radius_scale: 2.0  # 投票匹配半径缩放（0.1m * 2.0 = 0.2m）
       local_costmap:
         local_costmap:
           ros__parameters:
@@ -39,6 +63,7 @@ navigation:
           global_blockage_clear_mode: 3  # 1 保留至观测畅通；2 定时；3 成功重规划后清除
           global_blockage_clear_sec: 60.0  # 仅模式 2 生效，从封堵入图开始计时
           global_blockage_confirm_sec: 20.0  # 路线持续封堵且局部无路的确认时间（秒）
+          event_replan_max_replans: 3  # 单段基础重规划次数上限（配合 progress_retry_）
           coarse_xy_tolerance: 0.3
           coarse_yaw_tolerance: 0.3
           position_only_xy_tolerance: 0.5
