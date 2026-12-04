@@ -3,7 +3,7 @@ robot_id: D1M-A
 
 system:
   task_hub:
-    obstacle_snapshot_enabled: true
+    obstacle_snapshot_enabled: false
     obstacle_photo_enabled: false
   mqtt:
     host: 121.41.75.74
@@ -54,12 +54,24 @@ navigation:
       planner_server:
         ros__parameters:
           GridBased:
+            #plugin: "voronoi_global_planner::VoronoiPlanner"
+            # 以下为 VoronoiPlanner 参数（未写则使用插件默认值，可按实验需要调整）
+            #try_grid_path_first: true
+            #voronoi_weight: 4.0          # 支持运行时动态调参
+            #clearance_weight: 2.0        # 支持运行时动态调参
+            #preferred_clearance: 0.8
+            #influence_distance: 2.0
+            #turn_penalty: 0.05
+            #publish_voronoi: true        # 发布 GridBased/voronoi_grid 方便可视化调试
             straightening:
               min_clearance: 0.0
+              peak_cost_tolerance: 30
       multi_map_nav_node:
         ros__parameters:
           #global_replanning_mode: event_driven
           global_blockage_replan: true  # 默认 false，支持 periodic 和 event_driven
+          event_replan_periodic_interval: 2.0  # 周期性全局重规划间隔（秒）
+          save_blockage_snapshot: true
           global_blockage_clear_mode: 3  # 1 保留至观测畅通；2 定时；3 成功重规划后清除
           global_blockage_clear_sec: 60.0  # 仅模式 2 生效，从封堵入图开始计时
           global_blockage_confirm_sec: 20.0  # 路线持续封堵且局部无路的确认时间（秒）
